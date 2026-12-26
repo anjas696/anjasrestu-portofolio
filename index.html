@@ -10,7 +10,22 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+  (() => {
+      try {
+          const savedTheme = localStorage.getItem('portfolio-theme');
+          const systemPrefersLight = window.matchMedia(
+              '(prefers-color-scheme: light)'
+          ).matches;
 
+          const theme = savedTheme || (systemPrefersLight ? 'light' : 'dark');
+
+          document.documentElement.setAttribute('data-theme', theme);
+      } catch (error) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+      }
+  })();
+  </script>
   <style>
 /* =========================================================
    ANJAS RESTU MULIA ADHI — 3D CINEMATIC PORTFOLIO
@@ -1425,37 +1440,51 @@ html[data-theme="light"] .btn-outline svg {
 })();
 </script>
 
-
 <script>
 (() => {
-  const root = document.documentElement;
-  const toggle = document.getElementById('themeToggle');
-  if (!toggle) return;
+    const root = document.documentElement;
+    const toggle = document.getElementById('themeToggle');
 
-  const savedTheme = localStorage.getItem('portfolio-theme');
-  const systemPrefersLight = window.matchMedia &&
-    window.matchMedia('(prefers-color-scheme: light)').matches;
-  const initialTheme = savedTheme || (systemPrefersLight ? 'light' : 'dark');
+    if (!toggle) return;
 
-  const applyTheme = (theme) => {
-    root.setAttribute('data-theme', theme);
-    toggle.setAttribute(
-      'aria-label',
-      theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'
-    );
-    toggle.setAttribute(
-      'title',
-      theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'
-    );
-  };
+    const applyTheme = (theme, save = false) => {
+        root.setAttribute('data-theme', theme);
 
-  applyTheme(initialTheme);
+        toggle.setAttribute(
+            'aria-label',
+            theme === 'dark'
+                ? 'Aktifkan mode terang'
+                : 'Aktifkan mode gelap'
+        );
 
-  toggle.addEventListener('click', () => {
-    const nextTheme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    applyTheme(nextTheme);
-    localStorage.setItem('portfolio-theme', nextTheme);
-  });
+        toggle.setAttribute(
+            'title',
+            theme === 'dark'
+                ? 'Ganti ke mode terang'
+                : 'Ganti ke mode gelap'
+        );
+
+        if (save) {
+            try {
+                localStorage.setItem('portfolio-theme', theme);
+            } catch (error) {
+                console.warn('Tema tidak dapat disimpan.', error);
+            }
+        }
+    };
+
+    // Ambil tema yang sudah diterapkan di bagian HEAD
+    const initialTheme = root.getAttribute('data-theme') || 'dark';
+
+    applyTheme(initialTheme);
+
+    // Event tombol pergantian tema
+    toggle.addEventListener('click', () => {
+        const currentTheme = root.getAttribute('data-theme');
+        const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+        applyTheme(nextTheme, true);
+    });
 })();
 </script>
 
